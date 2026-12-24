@@ -106,6 +106,9 @@ ul { list-style: none; }
   border-radius: 2px;
 }
 
+/* Centered headings: the line spans the full heading */
+.section-title-centered::after { width: 100%; }
+
 .section-subtitle {
   color: var(--color-text-muted);
   margin-bottom: 2.5rem;
@@ -888,6 +891,7 @@ section { padding: 5rem 0; }
     gap: 1.5rem;
     padding: 2rem;
   }
+  .meeting-body .section-title::after { width: 100%; }
 
   .footer-grid { grid-template-columns: 1fr; gap: 2rem; }
 
