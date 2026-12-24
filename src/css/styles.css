@@ -1042,6 +1042,7 @@ section { padding: 5rem 0; }
 .tc-results thead th { font-size: .75rem; font-weight: 600; color: #5a6778; padding-left: .5rem; }
 .tc-results thead th:first-child { padding-left: 0; }
 .tc-results td { font-weight: 600; padding-left: .5rem; }
+.tc-results tfoot th, .tc-results tfoot td { font-weight: 700; border-top: 2px solid var(--color-primary-dk); }
 .tc-results th .tc-swatch, .tc-detail .tc-swatch { margin-right: .5rem; vertical-align: middle; }
 .tc-detail { font-size: .95rem; }
 .tc-small { font-size: .85rem; line-height: 1.5; color: #5a6778; margin: .6rem 0 1rem; }

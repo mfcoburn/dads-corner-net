@@ -166,6 +166,9 @@
         cal.formula(row, 36, ST.count, 'ROWS(DayWho)-SUM(AJ24:AJ27)', counts[4]);
       }
     });
+    cal.text(29, 35, ST.head, 'Total without blank days');
+    cal.formula(29, 36, ST.count, 'SUM(AJ24:AJ27)', marked);
+    cal.formula(29, 37, ST.percent, 'IF(AJ29=0,"",SUM(AK24:AK27))', marked ? 1 : '');
 
     const range = blocks.join(' ');
     const calendar = XML + '<worksheet xmlns="' + MAIN + '" xmlns:r="' + REL + '"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' +

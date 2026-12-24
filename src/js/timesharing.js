@@ -142,6 +142,8 @@
       setAll('[data-percent="' + k + '"]', percents[k - 1]);
       setAll('[data-count="' + k + '"]', n[k]);
     });
+    $('tc-total-count').textContent = marked;
+    $('tc-total-percent').textContent = marked ? '100%' : '–';
     $('tc-unmarked').textContent = n[0];
     $('tc-title-year').textContent = state.year;
     $('tc-basis').textContent = marked
