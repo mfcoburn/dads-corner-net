@@ -16,9 +16,9 @@
   ],
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [{ "type": "host", "value": "dadscorner.net" }],
-      "destination": "https://www.dadscorner.net/:path*",
+      "destination": "https://www.dadscorner.net/$1",
       "permanent": true
     },
     { "source": "/index.php", "destination": "/", "permanent": true }
