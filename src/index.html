@@ -13,7 +13,7 @@ nav: home
           <p class="hero-subtitle">Creating Cherished Family Moments. Explore tips and stories for a joyful family life.</p>
           <div class="hero-cta">
             <a href="#wednesday-meeting" class="btn btn-primary">Weekly Meeting</a>
-            <a href="/about.html" class="btn btn-outline">About Us</a>
+            <a href="/timesharing-calendar.html" class="btn btn-outline">Time-Sharing Calendar</a>
           </div>
         </div>
       </div>
@@ -31,6 +31,26 @@ nav: home
             <p>This is not a lecture or a program—it's a space for fathers to connect, share perspectives, and support one another through real conversation and mutual respect. Participation is free, virtual, and focused on community, encouragement, and shared experience.</p>
             <a href="https://us06web.zoom.us/j/84672874882?pwd=EorpKbmoYeOaauCxB2EEfDnM7mX5em.1" class="btn btn-primary meeting-zoom-btn" target="_blank" rel="noopener noreferrer">Join on Zoom</a>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Time-Sharing Calendar -->
+    <section class="tool" aria-labelledby="tool-heading">
+      <div class="container">
+        <div class="tool-card">
+          <div>
+            <p class="tool-tag">Free tool</p>
+            <h2 class="section-title" id="tool-heading">Time-Sharing Calendar</h2>
+            <p>How much time does each parent really have? Click the days on a calendar to mark who has each overnight, and see the count and percentage for any year.</p>
+            <p>There's nothing to sign up for. Your calendar stays in your own browser and is never sent to us.</p>
+            <a href="/timesharing-calendar.html" class="btn btn-primary">Open the Calendar</a>
+          </div>
+          <svg class="tool-preview" viewBox="0 0 278 198" aria-hidden="true" focusable="false">
+            {%- for mark in "11221112211222112211122112221122112" %}
+            <rect class="tool-day-{{ mark }}" x="{{ (loop.index0 % 7) * 40 }}" y="{{ (loop.index0 // 7) * 40 }}" width="38" height="38" rx="5"/>
+            {%- endfor %}
+          </svg>
         </div>
       </div>
     </section>

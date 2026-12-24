@@ -12,6 +12,7 @@ src/
 ├── contact.html
 ├── state-laws.html      # State picker
 ├── state-laws/          # One page per state
+├── timesharing-calendar.html  # Overnight calculator (logic in js/timesharing.js)
 ├── 404.html
 ├── css/  js/  images/   # Copied to the output as they are
 api/contact.js           # Vercel function that emails contact form messages

@@ -1,0 +1,94 @@
+---
+title: "Time-Sharing Calendar – Dad's Corner"
+description: "Free time-sharing calendar and calculator. Mark each overnight by parent for any year and see each parent's share of the time."
+nav: timesharing
+---
+    <!-- Page Hero -->
+    <div class="page-hero">
+      <div class="container">
+        <h1>Time-Sharing Calendar</h1>
+        <p>Mark who has each overnight and see each parent's share of the year</p>
+      </div>
+    </div>
+
+    <section class="tc" aria-labelledby="tc-heading">
+      <div class="container">
+
+        <div class="tc-intro">
+          <p><strong>How it works:</strong> enter the names, pick a year, then click a day to change its color. Each click moves to the next choice: first parent, second parent, shared, other caregiver, then blank. To mark many days quickly, choose a color first, then click the days or drag across them with a mouse.</p>
+          <p>Shared days are counted on their own and are not added to either parent. Use <strong>other caregiver</strong> for overnights with someone else, such as a grandparent, aunt, uncle or social services. Blank days are not counted.</p>
+        </div>
+
+        <noscript><p class="tc-note">This calendar needs JavaScript. Please turn it on in your browser and reload the page.</p></noscript>
+
+        <div id="tc-app" hidden>
+          <div class="tc-setup">
+            <div class="tc-field">
+              <label for="tc-name-1">First parent</label>
+              <input type="text" id="tc-name-1" maxlength="30" placeholder="Parent 1" autocomplete="off" />
+            </div>
+            <div class="tc-field">
+              <label for="tc-name-2">Second parent</label>
+              <input type="text" id="tc-name-2" maxlength="30" placeholder="Parent 2" autocomplete="off" />
+            </div>
+            <div class="tc-field">
+              <label for="tc-name-4">Other caregiver (optional)</label>
+              <input type="text" id="tc-name-4" maxlength="30" placeholder="Other caregiver" autocomplete="off" />
+            </div>
+            <div class="tc-field">
+              <label for="tc-year">Year</label>
+              <div class="tc-year">
+                <button type="button" id="tc-prev" aria-label="Previous year">&lsaquo;</button>
+                <input type="number" id="tc-year" min="1900" max="9999" step="1" inputmode="numeric" />
+                <button type="button" id="tc-next" aria-label="Next year">&rsaquo;</button>
+              </div>
+            </div>
+          </div>
+
+          <fieldset class="tc-brushes">
+            <legend class="visually-hidden">What clicking a day does</legend>
+            <label class="tc-brush"><input type="radio" name="tc-brush" value="cycle" checked /><span>Click to change</span></label>
+            <label class="tc-brush"><input type="radio" name="tc-brush" value="1" /><span><i class="tc-swatch tc-1"></i><b data-name="1"></b><em data-percent="1"></em></span></label>
+            <label class="tc-brush"><input type="radio" name="tc-brush" value="2" /><span><i class="tc-swatch tc-2"></i><b data-name="2"></b><em data-percent="2"></em></span></label>
+            <label class="tc-brush"><input type="radio" name="tc-brush" value="3" /><span><i class="tc-swatch tc-3"></i><b>Shared</b><em data-percent="3"></em></span></label>
+            <label class="tc-brush"><input type="radio" name="tc-brush" value="4" /><span><i class="tc-swatch tc-4"></i><b data-name="4"></b><em data-percent="4"></em></span></label>
+            <label class="tc-brush"><input type="radio" name="tc-brush" value="0" /><span><i class="tc-swatch"></i><b>Blank</b></span></label>
+          </fieldset>
+
+          <div class="tc-layout">
+            <aside class="tc-results" aria-label="Time-sharing results">
+              <h2 id="tc-heading"><span id="tc-title-year"></span> Time-Sharing</h2>
+              <svg class="tc-pie" id="tc-pie" viewBox="0 0 230 146" aria-hidden="true" focusable="false"></svg>
+              <table>
+                <thead><tr><th scope="col">Time with</th><th scope="col">Overnights</th><th scope="col">Share</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row"><i class="tc-swatch tc-1"></i><span data-name="1"></span></th><td data-count="1"></td><td data-percent="1"></td></tr>
+                  <tr><th scope="row"><i class="tc-swatch tc-2"></i><span data-name="2"></span></th><td data-count="2"></td><td data-percent="2"></td></tr>
+                  <tr><th scope="row"><i class="tc-swatch tc-3"></i>Shared</th><td data-count="3"></td><td data-percent="3"></td></tr>
+                  <tr><th scope="row"><i class="tc-swatch tc-4"></i><span data-name="4"></span></th><td data-count="4"></td><td data-percent="4"></td></tr>
+                </tbody>
+              </table>
+              <p class="tc-detail"><i class="tc-swatch"></i>Blank days: <strong id="tc-unmarked"></strong></p>
+              <p class="tc-small" id="tc-basis"></p>
+              <div class="tc-actions">
+                <button type="button" id="tc-download">Download Excel file</button>
+                <button type="button" id="tc-undo" disabled>Undo</button>
+                <button type="button" id="tc-print">Print</button>
+                <button type="button" id="tc-clear">Clear year</button>
+              </div>
+            </aside>
+            <div class="tc-months" id="tc-months"></div>
+          </div>
+
+          <p class="visually-hidden" id="tc-status" role="status"></p>
+
+          <div class="tc-note">
+            <p><strong>Your privacy:</strong> <span id="tc-storage">names and calendars are saved only in this browser, on this device. Nothing is sent to Dad's Corner. Anyone who uses this browser can see them.</span> <button type="button" id="tc-erase">Erase everything</button></p>
+            <p><strong>Please note:</strong> this is a planning aid, not legal advice. Courts and child support guidelines may count time differently, so check the numbers with a licensed family law attorney.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <script src="/js/timesharing-xlsx.js" defer></script>
+    <script src="/js/timesharing.js" defer></script>
