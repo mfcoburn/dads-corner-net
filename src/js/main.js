@@ -142,7 +142,7 @@
       });
     }, { threshold: 0.12 });
 
-    document.querySelectorAll('.card, .post-card').forEach(function (el) {
+    document.querySelectorAll('.card').forEach(function (el) {
       el.classList.add('fade-in');
       observer.observe(el);
     });
