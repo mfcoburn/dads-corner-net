@@ -14,6 +14,8 @@ src/
 ├── state-laws/          # One page per state
 ├── tools.html           # List of tools
 ├── timesharing-calendar.html  # Overnight calculator (logic in js/timesharing.js)
+├── court-prep/          # Court prep checklist, one page per state
+├── _data/courtprep/     # Checklist items, deadlines and rule links for each state
 ├── 404.html
 ├── css/  js/  images/   # Copied to the output as they are
 api/contact.js           # Vercel function that emails contact form messages

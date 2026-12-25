@@ -1,0 +1,82 @@
+{%- macro ruleLink(key) -%}
+{%- if key %} <a class="cp-rule" href="{{ state.rules[key].url }}" target="_blank" rel="noopener noreferrer">{{ state.rules[key].label }}<span class="visually-hidden"> (opens in a new tab)</span></a>{% endif -%}
+{%- endmacro %}
+    <!-- Page Hero -->
+    <div class="page-hero">
+      <div class="container">
+        <h1>{{ state.name }} Court Prep Checklist</h1>
+        <p>Know what to do next in a time-sharing, divorce or paternity case, and when it is due</p>
+      </div>
+    </div>
+
+    <div class="cp" id="cp-app" data-state="{{ state.id }}">
+      <div class="container">
+
+        <div class="cp-warning">
+          <p><strong>This is general information, not legal advice.</strong> The dates are estimates. A court order, a judge's instructions or the facts of your case can change them. Confirm every deadline with the clerk of court or a licensed {{ state.name }} family law attorney, and act early. Rules last checked {{ state.checked }}.</p>
+          <p><strong>If you or your child is in danger, call 911.</strong> The National Domestic Violence Hotline is <a href="tel:18007997233">1-800-799-7233</a>.</p>
+        </div>
+
+        <noscript><p class="cp-warning">The deadline calculator and saved checkmarks need JavaScript. You can still read and print the checklist.</p></noscript>
+
+        <section class="cp-section" id="cp-deadlines" aria-labelledby="cp-deadlines-heading" hidden>
+          <h2 class="section-title" id="cp-deadlines-heading">Your deadlines</h2>
+          <p>Fill in only the dates that apply to you.</p>
+          <div class="cp-dates">
+            {%- for event in state.events %}
+            <div class="cp-date">
+              <label for="cp-{{ event.id }}">{{ event.label }}</label>
+              <input type="date" id="cp-{{ event.id }}" data-event="{{ event.id }}" min="2000-01-01" max="2099-12-31" />
+            </div>
+            {%- endfor %}
+          </div>
+          <div id="cp-results" aria-live="polite"></div>
+          <details class="cp-how">
+            <summary>How the dates are counted</summary>
+            <p>Counting follows{{ ruleLink('counting') }}. Day 1 is the next day that is not a weekend or legal holiday. Every day after that counts, and a deadline that lands on a weekend or holiday moves to the next working day. Periods shorter than 7 days skip weekends and holidays. Statewide holidays are included, but days your clerk's office closes on its own are not, so check local closings.</p>
+            <p>If something was sent to you only by U.S. mail, the rule may add 5 days. The dates here do not include them. A judge can extend many deadlines if you ask before they pass, but not the ones for rehearing or appeal:{{ ruleLink('time') }}.</p>
+          </details>
+        </section>
+
+        <div class="cp-bar" id="cp-bar" hidden>
+          <p id="cp-progress" role="status"></p>
+          <div>
+            <button type="button" id="cp-print">Print</button>
+            <button type="button" id="cp-erase">Erase everything</button>
+          </div>
+        </div>
+
+        {% for stage in state.stages %}
+        <section class="cp-section" aria-labelledby="cp-stage-{{ stage.id }}">
+          <h2 id="cp-stage-{{ stage.id }}">{{ stage.title }}</h2>
+          {% if stage.intro %}<p>{{ stage.intro }}{{ ruleLink(stage.rule) }}</p>{% endif %}
+          <ul class="cp-list">
+            {%- for item in stage['items'] %}
+            <li>
+              <input type="checkbox" id="cp-{{ stage.id }}-{{ item.id }}" autocomplete="off" />
+              <div>
+                <label for="cp-{{ stage.id }}-{{ item.id }}">{{ item.text }}</label>{{ ruleLink(item.rule) }}
+                {%- if item.link %} <a href="{{ item.link.url }}">{{ item.link.label }}</a>{% endif %}
+                {%- if item.note %}<p class="cp-small">{{ item.note }}</p>{% endif %}
+              </div>
+            </li>
+            {%- endfor %}
+          </ul>
+        </section>
+        {% endfor %}
+
+        <section class="cp-section" aria-labelledby="cp-resources-heading">
+          <h2 id="cp-resources-heading">Official forms and rules</h2>
+          <ul class="cp-resources">
+            {%- for r in state.resources %}
+            <li><a href="{{ r.url }}"{% if r.url[0] != '/' %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ r.label }}</a><br />{{ r.text }}</li>
+            {%- endfor %}
+          </ul>
+        </section>
+
+        <p class="cp-small"><strong>Your privacy:</strong> <span id="cp-storage">your dates and checkmarks are saved only in this browser, on this device. Nothing is sent to Dad's Corner. Anyone who uses this browser can see them, so use Erase everything on a shared device.</span></p>
+      </div>
+    </div>
+
+    <script type="application/json" id="cp-data">{{ { events: state.events, rules: state.rules } | dump | replace("<", "\\u003c") | safe }}</script>
+    <script src="{{ '/js/court-prep.js' | versioned }}" defer></script>
