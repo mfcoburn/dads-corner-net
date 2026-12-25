@@ -154,4 +154,115 @@ export default {
     { label: 'All Florida court rules', url: 'https://www.floridabar.org/rules/ctproc/', text: 'Check here for newer editions. The Rules of Civil Procedure are here too, but they say they do not apply where the family rules do.' },
     { label: 'Chapter 61, Florida Statutes', url: '/state-laws/florida.html', text: 'Links to Florida’s divorce, time-sharing and support laws.' },
   ],
+
+  // The Simple version. It uses the same ids as above, so checkmarks and dates carry
+  // over. Steps, dates and results left out here show only in the Detailed version.
+  simple: {
+    events: {
+      served: { common: true, label: 'I was given court papers (served)', results: [
+        { label: 'Last day to file your Answer and send the other parent a copy', note: 'This is the big one. If you miss it, the judge can decide without hearing your side.' },
+        null,
+        { label: 'Last day to give the other parent your money papers' },
+        { label: 'Last day to finish the parenting class, if this is a divorce' },
+      ] },
+      filed: { common: true, label: 'I started the case (filed)', results: [
+        { label: 'Last day to finish the parenting class' },
+      ] },
+      'other-served': { common: true, label: 'The other parent was given my court papers', results: [
+        { label: "The other parent's Answer is due" },
+        null,
+        { label: 'Last day for both of you to trade money papers' },
+      ] },
+      relocation: { common: true, label: 'I got papers saying the other parent wants to move away with my child', results: [
+        { label: 'Last day to tell the court in writing that you object', note: 'If you say nothing, the court can allow the move without a hearing.' },
+      ] },
+      judgment: { common: true, label: "The judge's final decision was filed", results: [
+        { label: 'Last day to ask the judge to take another look', note: 'The judge cannot give you more time for this.' },
+        { label: 'Last day to ask a higher court to review it (an appeal)', note: 'The judge cannot give you more time for this. Call an attorney now.' },
+      ] },
+      counter: { label: 'The other parent answered and asked for things too (a counterpetition)', results: [
+        { label: 'Last day to answer what they asked for' },
+      ] },
+      discovery: { label: 'The other side sent me questions or asked for papers', results: [
+        { label: 'Last day to answer', note: 'If they sent "requests for admission" and you do not answer, the court treats them as true.' },
+      ] },
+      referral: { label: 'I got an order sending my case to a magistrate instead of a judge', results: [
+        { label: 'Last day to say you want a judge', note: 'If your hearing is less than 10 days away, you must object before it starts. If you do nothing, you agreed to the magistrate.' },
+      ] },
+      hearing: { label: 'I have a hearing about temporary support or money on', results: [
+        { label: 'Give the other parent your money papers by this day, if you asked for the hearing' },
+        { label: 'Give the other parent your money papers by this day, if they asked for the hearing' },
+      ] },
+      'magistrate-order': { label: "An order was signed after my hearing with a magistrate or hearing officer", results: [
+        { label: 'Last day to ask a judge to cancel that order', note: 'Ask for a hearing date at the same time.' },
+      ] },
+    },
+
+    stages: {
+      first: { title: '1. Start here', intro: 'Do these first.', steps: {
+        date: 'Write down the day you got the court papers. Keep every page.',
+        read: 'Read the papers. Mark what is true, what is not true and what they left out.',
+        lawyer: 'Talk to a family law attorney, even just once. Many offer a short first meeting.',
+        answer: { text: 'File your Answer with the clerk of court, and send the other parent a copy. Do not skip this.', note: 'Want to ask for your own schedule too? Ask for the form called "Answer and Counterpetition."' },
+        address: 'Give the clerk your address and e-mail. Tell them if you move, or you could miss a court date.',
+        paternity: 'Not married to the other parent? Ask an attorney if you are the legal father yet and what you need to file.',
+        course: 'Take the parenting class. Give the clerk your certificate.',
+      } },
+      money: { title: '2. Get your money papers together', intro: 'Do this if the case involves child support, property or bills. You give copies to the other parent.', steps: {
+        affidavit: 'Fill out the Financial Affidavit. It is a form that lists what you earn, spend, own and owe. You swear it is true.',
+        taxes: 'Tax returns: last 3 years.',
+        pay: 'Pay stubs: last 6 months.',
+        bank: 'Bank statements: last 12 months, every account.',
+        invest: 'Retirement and investment statements: last 12 months.',
+        debt: 'Credit card and loan statements: last 24 months.',
+        insurance: 'Health, dental and life insurance papers.',
+        'other-docs': 'This is the short list. Ask the clerk or an attorney what else you need, or see the Detailed version.',
+        certificate: 'File the form that says you handed over your papers. It is called the Certificate of Compliance.',
+      } },
+      evidence: { title: '3. Show you are an involved dad', intro: 'In Florida, the judge starts with the idea that equal time with both parents is best for the child. Either parent can try to prove it is not. Facts help more than opinions.', steps: {
+        calendar: 'Mark which nights your child is with you.',
+        care: 'List what you do for your child: meals, homework, bedtime, rides, doctor visits.',
+        school: 'Get school and doctor records that show you are there.',
+        plan: 'Write down the schedule you want, including holidays and pick-ups.',
+        messages: 'Save your texts and e-mails with the other parent. Do not change or delete any.',
+        timeline: 'Make a short list of important events, with dates.',
+        witnesses: 'List people who have seen you with your child, like teachers and coaches.',
+        social: 'Think before you post or text. The judge may read it.',
+      } },
+      mediation: { title: '4. Try to work it out (mediation)', intro: 'A neutral person helps you both try to agree. They do not pick a winner.', steps: {
+        safety: 'Has there been violence? Tell the court first. The judge can skip mediation or help keep you safe.',
+        goals: 'Write down what you must have, what you want and what you can give up.',
+        options: 'Bring two schedules you could live with.',
+        sign: 'Read every word before you sign. Once you sign, it is very hard to undo.',
+      } },
+      hearing: { title: '5. Go to court', steps: {
+        order: 'Read the paper that sets your court date. Do everything it says, on time.',
+        where: 'Know the time, the place or video link, and where to park. Get there early.',
+        child: 'Get a sitter. Do not bring your child to court or let them hear a video hearing.',
+        exhibits: 'Make 4 copies of every paper you want the judge to see.',
+        'witness-ready': 'Make sure your witnesses know when and where to be.',
+        outline: 'Write one page: what you want and your three best reasons.',
+        manner: 'Dress neatly. Stay calm. Talk to the judge, not the other parent.',
+      } },
+      after: { title: '6. After the judge decides', steps: {
+        copy: 'Get a copy of the order. Write down the day it was filed.',
+        review: 'Read it right away. If something is wrong, you only have days to act.',
+        follow: 'Follow the order, even if the other parent does not. Keep paying support even if you are not getting your time.',
+        missed: 'Write down every missed visit or payment, with the date.',
+        move: 'Do not move 50 miles or more away without a signed agreement or a judge’s OK.',
+      } },
+    },
+
+    words: [
+      ['Petition', 'The papers that start a court case.'],
+      ['Served', 'When someone officially hands you court papers. Your deadlines start then.'],
+      ['Answer', 'Your written reply to the petition.'],
+      ['Default', 'What can happen if you do not reply. The case can go on without your side.'],
+      ['Clerk of court', 'The office that keeps court papers. They can explain forms and dates, but not give legal advice.'],
+      ['Time-sharing', 'Florida’s word for when your child is with each parent.'],
+      ['Parenting plan', 'The written rules for time-sharing, decisions, holidays and pick-ups.'],
+      ['Affidavit', 'A paper you sign and swear is true.'],
+      ['Magistrate', 'Someone who can hear your case in place of a judge.'],
+    ],
+  },
 };

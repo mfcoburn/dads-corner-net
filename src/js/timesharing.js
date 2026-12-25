@@ -13,6 +13,14 @@
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
     'August', 'September', 'October', 'November', 'December'];
 
+  // Who has each night, repeating every two weeks: A = goes first, B = the other parent.
+  const PATTERNS = {
+    week: 'AAAAAAABBBBBBB',
+    223: 'AABBAAABBAABBB',
+    2255: 'AABBAAAAABBBBB',
+    weekend: 'AABBBBBBBBBBBB' // counted from the first Friday
+  };
+
   const $ = function (id) { return document.getElementById(id); };
   const app = $('tc-app');
   const monthsEl = $('tc-months');
@@ -54,6 +62,7 @@
   let state = load();
   let dayButtons = [];
   let undoStack = [];
+  let startChosen = false; // until the visitor picks a start date, it follows the year
 
   const marks = function () { return state.years[state.year] || '0'.repeat(daysInYear(state.year)); };
   const nameOf = function (n) { return state.names[n].trim() || (n === 4 ? 'Other caregiver' : 'Parent ' + n); };
@@ -223,6 +232,9 @@
     const m = marks();
     dayButtons.forEach(function (btn, i) { paintDay(i, m[i]); });
     $('tc-year').value = state.year;
+    $('tc-fill-year').textContent = state.year;
+    $('tc-start').max = state.year + '-12-31';
+    if (!startChosen) $('tc-start').value = defaultStart();
     $('tc-prev').disabled = state.year <= MIN_YEAR;
     $('tc-next').disabled = state.year >= MAX_YEAR;
     showResults();
@@ -255,6 +267,55 @@
     save();
     return mark;
   }
+
+  /* ---- Schedule templates ---- */
+  // The marks for the year shown, with the pattern filled in from the start date on.
+  function fillPattern(pattern, first, start) {
+    const nights = PATTERNS[pattern];
+    const other = first === '1' ? '2' : '1';
+    const newYear = Date.UTC(state.year, 0, 1);
+    let anchor = start;
+    if (pattern === 'weekend') anchor += (5 - new Date(start).getUTCDay() + 7) % 7 * DAY_MS;
+    return Array.from(marks(), function (mark, i) {
+      const day = newYear + i * DAY_MS;
+      if (day < start) return mark;
+      const n = Math.round((day - anchor) / DAY_MS);
+      return nights[(n % 14 + 14) % 14] === 'A' ? first : other;
+    }).join('');
+  }
+
+  // The Monday on or before January 1. Starting 2-2-3 or 2-2-5-5 midweek could
+  // give one parent every weekend.
+  function defaultStart() {
+    const newYear = Date.UTC(state.year, 0, 1);
+    const daysAfterMonday = (new Date(newYear).getUTCDay() + 6) % 7;
+    return new Date(newYear - daysAfterMonday * DAY_MS).toISOString().slice(0, 10);
+  }
+
+  function patternChosen() { return document.querySelector('input[name="tc-pattern"]:checked').value; }
+
+  function showPatternLabel() {
+    $('tc-first-label').textContent = patternChosen() === 'weekend' ? 'Who has the weekends?' : 'Who goes first?';
+  }
+
+  $('tc-fill').addEventListener('change', function (e) {
+    if (e.target.id === 'tc-start') startChosen = Boolean(e.target.value);
+    showPatternLabel();
+  });
+  $('tc-fill').addEventListener('submit', function (e) {
+    e.preventDefault();
+    const start = Date.parse($('tc-start').value + 'T00:00:00Z');
+    const before = marks();
+    const after = fillPattern(patternChosen(), $('tc-first').value, start);
+    if (after === before) return;
+    const replaced = Array.from(before).filter(function (m, i) { return m !== '0' && m !== after[i]; }).length;
+    if (replaced && !window.confirm('This will change ' + replaced + (replaced === 1 ? ' day' : ' days') + ' you already marked in ' + state.year + '. You can use Undo to go back. Continue?')) return;
+    remember();
+    state.years[state.year] = after;
+    save();
+    render();
+    $('tc-status').textContent = state.year + ' filled with the schedule.';
+  });
 
   function setYear(y) {
     if (!validYear(y)) { $('tc-year').value = state.year; return; }
@@ -353,6 +414,7 @@
     try { localStorage.removeItem(KEY); } catch (e) { /* nothing was saved */ }
     state = blankState();
     undoStack = [];
+    startChosen = false;
     showNames();
     render();
   });
@@ -362,6 +424,7 @@
   }
 
   showNames();
+  showPatternLabel();
   app.hidden = false;
   render();
 }());

@@ -1,6 +1,10 @@
 {%- macro ruleLink(key) -%}
 {%- if key %} <a class="cp-rule" href="{{ state.rules[key].url }}" target="_blank" rel="noopener noreferrer">{{ state.rules[key].label }}<span class="visually-hidden"> (opens in a new tab)</span></a>{% endif -%}
 {%- endmacro %}
+{#- Shows the simple wording, the detailed wording, or both for the page to switch between. -#}
+{%- macro words(simple, detailed) -%}
+<span class="cp-s">{{ simple }}</span><span class="cp-d">{{ detailed }}</span>
+{%- endmacro %}
     <!-- Page Hero -->
     <div class="page-hero">
       <div class="container">
@@ -9,11 +13,18 @@
       </div>
     </div>
 
-    <div class="cp" id="cp-app" data-state="{{ state.id }}">
+    <div class="cp" id="cp-app" data-state="{{ state.id }}" data-version="simple">
       <div class="container">
 
+        <fieldset class="cp-versions" id="cp-versions" hidden>
+          <legend class="visually-hidden">Choose a version</legend>
+          <label><input type="radio" name="cp-version" value="simple" checked /><span><b>Simple</b> Plain words, main steps</span></label>
+          <label><input type="radio" name="cp-version" value="detailed" /><span><b>Detailed</b> Every step, with court rules</span></label>
+        </fieldset>
+
         <div class="cp-warning">
-          <p><strong>This is general information, not legal advice.</strong> The dates are estimates. A court order, a judge's instructions or the facts of your case can change them. Confirm every deadline with the clerk of court or a licensed {{ state.name }} family law attorney, and act early. Rules last checked {{ state.checked }}.</p>
+          <p class="cp-s"><strong>This is not legal advice.</strong> The dates below are our best estimate. Call the clerk of court or an attorney to check every date, and do things early. If a judge gives you a different date, follow the judge. Rules last checked {{ state.checked }}.</p>
+          <p class="cp-d"><strong>This is general information, not legal advice.</strong> The dates are estimates. A court order, a judge's instructions or the facts of your case can change them. Confirm every deadline with the clerk of court or a licensed {{ state.name }} family law attorney, and act early. Rules last checked {{ state.checked }}.</p>
           <p><strong>If you or your child is in danger, call 911.</strong> The National Domestic Violence Hotline is <a href="tel:18007997233">1-800-799-7233</a>.</p>
         </div>
 
@@ -21,20 +32,22 @@
 
         <section class="cp-section" id="cp-deadlines" aria-labelledby="cp-deadlines-heading" hidden>
           <h2 class="section-title" id="cp-deadlines-heading">Your deadlines</h2>
-          <p>Fill in only the dates that apply to you.</p>
+          <p>{{ words("What happened, and when? Fill in only what fits you. We will show what is due next.", "Fill in only the dates that apply to you.") }}</p>
           <div class="cp-dates">
             {%- for event in state.events %}
-            <div class="cp-date">
-              <label for="cp-{{ event.id }}">{{ event.label }}</label>
+            <div class="cp-date{% if not state.simple.events[event.id].common %} cp-extra{% endif %}">
+              <label for="cp-{{ event.id }}">{{ words(state.simple.events[event.id].label, event.label) }}</label>
               <input type="date" id="cp-{{ event.id }}" data-event="{{ event.id }}" min="2000-01-01" max="2099-12-31" />
             </div>
             {%- endfor %}
           </div>
+          <button type="button" class="cp-s" id="cp-more" aria-expanded="false">Something else happened</button>
           <div id="cp-results" aria-live="polite"></div>
           <details class="cp-how">
             <summary>How the dates are counted</summary>
-            <p>Counting follows{{ ruleLink('counting') }}. Day 1 is the next day that is not a weekend or legal holiday. Every day after that counts, and a deadline that lands on a weekend or holiday moves to the next working day. Periods shorter than 7 days skip weekends and holidays. Statewide holidays are included, but days your clerk's office closes on its own are not, so check local closings.</p>
-            <p>If something was sent to you only by U.S. mail, the rule may add 5 days. The dates here do not include them. A judge can extend many deadlines if you ask before they pass, but not the ones for rehearing or appeal:{{ ruleLink('time') }}.</p>
+            <p class="cp-s">We start counting on the next day the court is open. If the last day is a weekend or state holiday, it moves to the next day the court is open. Your local clerk may close on other days too, so ask. Need more time? Ask the judge before the date passes, not after.</p>
+            <p class="cp-d">Counting follows{{ ruleLink('counting') }}. Day 1 is the next day that is not a weekend or legal holiday. Every day after that counts, and a deadline that lands on a weekend or holiday moves to the next working day. Periods shorter than 7 days skip weekends and holidays. Statewide holidays are included, but days your clerk's office closes on its own are not, so check local closings.</p>
+            <p class="cp-d">If something was sent to you only by U.S. mail, the rule may add 5 days. The dates here do not include them. A judge can extend many deadlines if you ask before they pass, but not the ones for rehearing or appeal:{{ ruleLink('time') }}.</p>
           </details>
         </section>
 
@@ -47,23 +60,36 @@
         </div>
 
         {% for stage in state.stages %}
+        {%- set simple = state.simple.stages[stage.id] %}
         <section class="cp-section" aria-labelledby="cp-stage-{{ stage.id }}">
-          <h2 id="cp-stage-{{ stage.id }}">{{ stage.title }}</h2>
-          {% if stage.intro %}<p>{{ stage.intro }}{{ ruleLink(stage.rule) }}</p>{% endif %}
+          <h2 id="cp-stage-{{ stage.id }}">{{ words(simple.title, stage.title) }}</h2>
+          {% if simple.intro %}<p class="cp-s">{{ simple.intro }}</p>{% endif %}
+          {% if stage.intro %}<p class="cp-d">{{ stage.intro }}{{ ruleLink(stage.rule) }}</p>{% endif %}
           <ul class="cp-list">
             {%- for item in stage['items'] %}
-            <li>
+            {%- set step = simple.steps[item.id] %}
+            <li{% if not step %} class="cp-d"{% endif %}>
               <input type="checkbox" id="cp-{{ stage.id }}-{{ item.id }}" autocomplete="off" />
               <div>
-                <label for="cp-{{ stage.id }}-{{ item.id }}">{{ item.text }}</label>{{ ruleLink(item.rule) }}
+                <label for="cp-{{ stage.id }}-{{ item.id }}">{{ words(step.text or step, item.text) }}</label>{{ ruleLink(item.rule) }}
                 {%- if item.link %} <a href="{{ item.link.url }}">{{ item.link.label }}</a>{% endif %}
-                {%- if item.note %}<p class="cp-small">{{ item.note }}</p>{% endif %}
+                {%- if step.note %}<p class="cp-small cp-s">{{ step.note }}</p>{% endif %}
+                {%- if item.note %}<p class="cp-small cp-d">{{ item.note }}</p>{% endif %}
               </div>
             </li>
             {%- endfor %}
           </ul>
         </section>
         {% endfor %}
+
+        <section class="cp-section cp-s" aria-labelledby="cp-words-heading">
+          <h2 id="cp-words-heading">Words you will hear</h2>
+          <dl class="cp-words">
+            {%- for word in state.simple.words %}
+            <div><dt>{{ word[0] }}</dt><dd>{{ word[1] }}</dd></div>
+            {%- endfor %}
+          </dl>
+        </section>
 
         <section class="cp-section" aria-labelledby="cp-resources-heading">
           <h2 id="cp-resources-heading">Official forms and rules</h2>
@@ -78,5 +104,5 @@
       </div>
     </div>
 
-    <script type="application/json" id="cp-data">{{ { events: state.events, rules: state.rules } | dump | replace("<", "\\u003c") | safe }}</script>
+    <script type="application/json" id="cp-data">{{ { events: state.events, rules: state.rules, simple: state.simple.events } | dump | replace("<", "\\u003c") | safe }}</script>
     <script src="{{ '/js/court-prep.js' | versioned }}" defer></script>

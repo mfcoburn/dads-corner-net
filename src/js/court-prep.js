@@ -59,18 +59,36 @@
   const $ = function (id) { return document.getElementById(id); };
   const boxes = Array.from(app.querySelectorAll('.cp-list input'));
   const dates = Array.from(app.querySelectorAll('[data-event]'));
+  const versions = Array.from(app.querySelectorAll('[name="cp-version"]'));
+
+  /* ---- Simple and Detailed versions: css/styles.css hides the words not in use ---- */
+  const isSimple = function () { return app.dataset.version === 'simple'; };
+
+  function setVersion(version) {
+    app.dataset.version = version;
+    versions.forEach(function (radio) { radio.checked = radio.value === version; });
+  }
+
+  // The Simple version shows the most common dates first. The rest are behind a
+  // button, and open by themselves if one of them is filled in.
+  function showExtraDates(show) {
+    app.classList.toggle('cp-all-dates', show);
+    $('cp-more').setAttribute('aria-expanded', String(show));
+    $('cp-more').textContent = show ? 'Show fewer choices' : 'Something else happened';
+  }
 
   /* ---- Saved data ---- */
   function load() {
     try {
       const saved = JSON.parse(localStorage.getItem(key)) || {};
+      if (saved.version === 'detailed') setVersion('detailed');
       boxes.forEach(function (box) { box.checked = (saved.done || []).includes(box.id); });
       dates.forEach(function (input) { input.value = (saved.dates || {})[input.dataset.event] || ''; });
     } catch (e) { /* storage blocked or unreadable: start blank */ }
   }
 
   function save() {
-    const saved = { done: [], dates: {} };
+    const saved = { done: [], dates: {}, version: app.dataset.version };
     boxes.forEach(function (box) { if (box.checked) saved.done.push(box.id); });
     dates.forEach(function (input) { if (input.value) saved.dates[input.dataset.event] = input.value; });
     try {
@@ -106,8 +124,18 @@
       const input = $('cp-' + event.id);
       const start = input.value && input.validity.valid ? Date.parse(input.value + 'T00:00:00Z') : NaN;
       if (Number.isNaN(start)) return;
-      event.results.forEach(function (result) {
-        rows.push({ result: result, event: event, due: result.steps.reduce(countDays, start) });
+      const simple = isSimple() ? data.simple[event.id] : null;
+      event.results.forEach(function (result, i) {
+        const words = simple ? simple.results[i] : result;
+        if (!words) return;
+        rows.push({
+          label: words.label,
+          note: words.note,
+          late: result.late,
+          rule: simple ? null : data.rules[result.rule],
+          from: simple ? simple.label : event.label,
+          due: result.steps.reduce(countDays, start)
+        });
       });
     });
     rows.sort(function (a, b) { return a.due - b.due; });
@@ -123,22 +151,24 @@
       add(date, 'strong', new Date(row.due).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }));
       add(date, 'span', when(left));
       const text = add(li, 'div');
-      const line = add(text, 'p', row.result.label + ' ');
-      const rule = data.rules[row.result.rule];
-      const link = add(line, 'a', rule.label, 'cp-rule');
-      link.href = rule.url;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      add(link, 'span', ' (opens in a new tab)', 'visually-hidden');
-      add(text, 'p', 'From: ' + row.event.label, 'cp-small');
-      if (left < 0 && row.result.late) add(text, 'p', row.result.late, 'cp-late');
-      if (row.result.note) add(text, 'p', row.result.note, 'cp-small');
+      const line = add(text, 'p', row.label + ' ');
+      if (row.rule) {
+        const link = add(line, 'a', row.rule.label, 'cp-rule');
+        link.href = row.rule.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        add(link, 'span', ' (opens in a new tab)', 'visually-hidden');
+      }
+      add(text, 'p', 'From: ' + row.from, 'cp-small');
+      if (left < 0 && row.late) add(text, 'p', row.late, 'cp-late');
+      if (row.note) add(text, 'p', row.note, 'cp-small');
     });
   }
 
   function showProgress() {
-    const done = boxes.filter(function (box) { return box.checked; }).length;
-    $('cp-progress').textContent = done + ' of ' + boxes.length + ' done';
+    const shown = boxes.filter(function (box) { return !isSimple() || !box.closest('li.cp-d'); });
+    const done = shown.filter(function (box) { return box.checked; }).length;
+    $('cp-progress').textContent = done + ' of ' + shown.length + ' done';
   }
 
   boxes.forEach(function (box) {
@@ -147,6 +177,15 @@
   dates.forEach(function (input) {
     input.addEventListener('change', function () { save(); showResults(); });
   });
+  versions.forEach(function (radio) {
+    radio.addEventListener('change', function () {
+      setVersion(radio.value);
+      save();
+      showResults();
+      showProgress();
+    });
+  });
+  $('cp-more').addEventListener('click', function () { showExtraDates(!app.classList.contains('cp-all-dates')); });
   $('cp-print').addEventListener('click', function () { window.print(); });
   $('cp-erase').addEventListener('click', function () {
     if (!window.confirm('Erase all your dates and checkmarks? This cannot be undone.')) return;
@@ -158,6 +197,8 @@
   });
 
   load();
+  showExtraDates(dates.some(function (input) { return input.value && input.closest('.cp-extra'); }));
+  $('cp-versions').hidden = false;
   $('cp-deadlines').hidden = false;
   $('cp-bar').hidden = false;
   showResults();
