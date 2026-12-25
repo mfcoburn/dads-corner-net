@@ -400,6 +400,7 @@ section { padding: 5rem 0; }
 
 /* ---- Home: Time-Sharing Calendar ---- */
 .tool { padding-top: 0; }
+.page-hero + .tool { padding-top: 3rem; }
 .tool-card {
   display: grid;
   grid-template-columns: 1fr 280px;

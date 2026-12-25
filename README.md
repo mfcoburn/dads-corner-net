@@ -12,6 +12,7 @@ src/
 ├── contact.html
 ├── state-laws.html      # State picker
 ├── state-laws/          # One page per state
+├── tools.html           # List of tools
 ├── timesharing-calendar.html  # Overnight calculator (logic in js/timesharing.js)
 ├── 404.html
 ├── css/  js/  images/   # Copied to the output as they are

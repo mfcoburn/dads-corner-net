@@ -1,0 +1,14 @@
+        <div class="tool-card">
+          <div>
+            <p class="tool-tag">Free tool</p>
+            <h2 class="section-title" id="tool-heading">Time-Sharing Calendar</h2>
+            <p>How much time does each parent really have? Click the days on a calendar to mark who has each overnight, and see the count and percentage for any year.</p>
+            <p>There's nothing to sign up for. Your calendar stays in your own browser and is never sent to us.</p>
+            <a href="/timesharing-calendar.html" class="btn btn-primary">Open the Calendar</a>
+          </div>
+          <svg class="tool-preview" viewBox="0 0 278 198" aria-hidden="true" focusable="false">
+            {%- for mark in "11221112211222112211122112221122112" %}
+            <rect class="tool-day-{{ mark }}" x="{{ (loop.index0 % 7) * 40 }}" y="{{ (loop.index0 // 7) * 40 }}" width="38" height="38" rx="5"/>
+            {%- endfor %}
+          </svg>
+        </div>
